@@ -1,0 +1,1 @@
+# sectrox-bot-releases
