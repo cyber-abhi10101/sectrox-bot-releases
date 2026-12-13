@@ -1,0 +1,24 @@
+name: Keep Sectrox Cloud Awake
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Public repo = unlimited free GitHub Actions minutes.
+    # Runs every 9 minutes so Render stays well inside its 15-minute idle timeout.
+    - cron: "*/9 * * * *"
+
+jobs:
+  keep-awake:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Warm Render server, HTML edge cache, and release feed
+        env:
+          CLOUD_URL: ${{ vars.CLOUD_APP_URL || 'https://sectrox-bot.onrender.com' }}
+        run: |
+          BASE="${CLOUD_URL%/}"
+          for i in 1 2; do
+            curl -fsS -m 30 "$BASE/api/health" > /dev/null && break || sleep 5
+          done
+          curl -fsS -m 30 "$BASE/api/sectrox/public/landing" > /dev/null
+          curl -fsS -m 30 "$BASE/" > /dev/null
+          echo "Keep-alive succeeded against $BASE"
